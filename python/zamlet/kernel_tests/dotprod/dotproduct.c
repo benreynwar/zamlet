@@ -19,8 +19,11 @@
 #include "dotproduct.h"
 
 int64_t dotp_v64b(int64_t *a, int64_t *b, uint64_t avl) {
+  if (avl == 0)
+    return 0;
   size_t orig_avl = avl;
   size_t vl = __riscv_vsetvl_e64m8(avl);
+  size_t red_vl = vl;
 
   vint64m8_t acc, buf_a, buf_b;
   vint64m1_t red;
@@ -40,7 +43,7 @@ int64_t dotp_v64b(int64_t *a, int64_t *b, uint64_t avl) {
     if (avl == orig_avl) {
       acc = __riscv_vmul_vv_i64m8(buf_a, buf_b, vl);
     } else {
-      acc = __riscv_vmacc_vv_i64m8(acc, buf_a, buf_b, vl);
+      acc = __riscv_vmacc_vv_i64m8_tu(acc, buf_a, buf_b, vl);
     }
     // Bump pointers
     a_ += vl;
@@ -48,13 +51,16 @@ int64_t dotp_v64b(int64_t *a, int64_t *b, uint64_t avl) {
   }
 
   // Reduce and return
-  red = __riscv_vredsum_vs_i64m8_i64m1(acc, red, vl);
+  red = __riscv_vredsum_vs_i64m8_i64m1(acc, red, red_vl);
   return __riscv_vmv_x_s_i64m1_i64(red);
 }
 
 int32_t dotp_v32b(int32_t *a, int32_t *b, uint64_t avl) {
+  if (avl == 0)
+    return 0;
   size_t orig_avl = avl;
   size_t vl = __riscv_vsetvl_e32m8(avl);
+  size_t red_vl = vl;
 
   vint32m8_t acc, buf_a, buf_b;
   vint32m1_t red;
@@ -74,7 +80,7 @@ int32_t dotp_v32b(int32_t *a, int32_t *b, uint64_t avl) {
     if (avl == orig_avl) {
       acc = __riscv_vmul_vv_i32m8(buf_a, buf_b, vl);
     } else {
-      acc = __riscv_vmacc_vv_i32m8(acc, buf_a, buf_b, vl);
+      acc = __riscv_vmacc_vv_i32m8_tu(acc, buf_a, buf_b, vl);
     }
     // Bump pointers
     a_ += vl;
@@ -82,13 +88,16 @@ int32_t dotp_v32b(int32_t *a, int32_t *b, uint64_t avl) {
   }
 
   // Reduce and return
-  red = __riscv_vredsum_vs_i32m8_i32m1(acc, red, vl);
+  red = __riscv_vredsum_vs_i32m8_i32m1(acc, red, red_vl);
   return __riscv_vmv_x_s_i32m1_i32(red);
 }
 
 int16_t dotp_v16b(int16_t *a, int16_t *b, uint64_t avl) {
+  if (avl == 0)
+    return 0;
   size_t orig_avl = avl;
   size_t vl = __riscv_vsetvl_e16m8(avl);
+  size_t red_vl = vl;
 
   vint16m8_t acc, buf_a, buf_b;
   vint16m1_t red;
@@ -108,7 +117,7 @@ int16_t dotp_v16b(int16_t *a, int16_t *b, uint64_t avl) {
     if (avl == orig_avl) {
       acc = __riscv_vmul_vv_i16m8(buf_a, buf_b, vl);
     } else {
-      acc = __riscv_vmacc_vv_i16m8(acc, buf_a, buf_b, vl);
+      acc = __riscv_vmacc_vv_i16m8_tu(acc, buf_a, buf_b, vl);
     }
     // Bump pointers
     a_ += vl;
@@ -116,13 +125,16 @@ int16_t dotp_v16b(int16_t *a, int16_t *b, uint64_t avl) {
   }
 
   // Reduce and store
-  red = __riscv_vredsum_vs_i16m8_i16m1(acc, red, vl);
+  red = __riscv_vredsum_vs_i16m8_i16m1(acc, red, red_vl);
   return __riscv_vmv_x_s_i16m1_i16(red);
 }
 
 int8_t dotp_v8b(int8_t *a, int8_t *b, uint64_t avl) {
+  if (avl == 0)
+    return 0;
   size_t orig_avl = avl;
   size_t vl = __riscv_vsetvl_e8m8(avl);
+  size_t red_vl = vl;
 
   vint8m8_t acc, buf_a, buf_b;
   vint8m1_t red;
@@ -142,7 +154,7 @@ int8_t dotp_v8b(int8_t *a, int8_t *b, uint64_t avl) {
     if (avl == orig_avl) {
       acc = __riscv_vmul_vv_i8m8(buf_a, buf_b, vl);
     } else {
-      acc = __riscv_vmacc_vv_i8m8(acc, buf_a, buf_b, vl);
+      acc = __riscv_vmacc_vv_i8m8_tu(acc, buf_a, buf_b, vl);
     }
     // Bump pointers
     a_ += vl;
@@ -150,7 +162,7 @@ int8_t dotp_v8b(int8_t *a, int8_t *b, uint64_t avl) {
   }
 
   // Reduce and store
-  red = __riscv_vredsum_vs_i8m8_i8m1(acc, red, vl);
+  red = __riscv_vredsum_vs_i8m8_i8m1(acc, red, red_vl);
   return __riscv_vmv_x_s_i8m1_i8(red);
 }
 
